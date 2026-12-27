@@ -1,0 +1,27 @@
+# Local files and tooling
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+.env
+.env.*
+*.log
+
+# Keep original / unredacted project exports out of this portfolio
+private/
+raw/
+raw_data/
+originals/
+unredacted/
+*.pptx
+*.ppt
+*.pbix
+*.pbit
+*.parquet
+*.delta
+*.csv
+*.xlsx
+*.zip
+*.7z
+*.pdf
