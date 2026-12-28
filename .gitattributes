@@ -1,0 +1,3 @@
+# Exclude Jupyter notebook containers from GitHub Linguist language statistics.
+# Extracted Python source under src/ is counted instead.
+*.ipynb -linguist-detectable

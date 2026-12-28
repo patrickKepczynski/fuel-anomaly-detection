@@ -15,7 +15,7 @@
 > [!IMPORTANT]
 > **Deployment status — delivered to production.** This solution was developed during my industry placement (LIA) and degree project at Söderenergi AB and is used by the fuel department. The production environment is internal and is not publicly accessible. This repository presents the architecture, implementation approach and historical evidence, rather than a live demo.
 
-**English** · [Svenska](#svenska)
+**English** · [Svenska](#svenska) · [Exploratory analysis](#exploratory-data-analysis-and-model-diagnostics)
 
 ## Overview
 
@@ -62,6 +62,42 @@ The production Power BI report combines anomaly KPIs, interactive filters, trend
 - **Efficient classification:** reuse earlier explanations when relevant transaction inputs and model version have not changed; calculate SHAP again when required.
 - **Operational reporting:** Power BI semantic model, anomaly trends and counts relative to transaction volume, adjustable weight tolerance, prioritisation and transaction-level investigation.
 - **Human-in-the-loop delivery:** twice-weekly emails with Copilot-generated report summaries and a link to the internal app. Users can inspect the original records and decide if a correction is necessary.
+
+## Exploratory data analysis and model diagnostics
+
+During development, I examined transaction distributions, relationships between engineered features, and the behaviour of anomaly scores across the historical dataset. These analyses provide context for feature preparation, transport-specific modelling and the interpretation of unusual transactions.
+
+**Risk-score distribution** — the logarithmic frequency axis reveals the long tail of higher-risk transactions. The dashed line marks the 99th percentile (75.4) in this historical analysis.
+
+![Historical transaction risk-score distribution with a logarithmic frequency axis and 99th-percentile marker](docs/eda/risk-score-distribution.jpg)
+
+<details>
+<summary>View feature distributions and correlation analysis</summary>
+
+**Feature distributions** — histograms of transaction dates, quantities, weights, volumes, distances and numeric category identifiers illustrate the heterogeneity of the input data.
+
+![Histograms of historical transaction variables and identifiers](docs/eda/feature-distributions.jpg)
+
+**Correlation analysis** — examines relationships between engineered features and the risk score, including log-transformed quantities and weights, route frequency and destination context.
+
+![Correlation heatmap of engineered features and risk score](docs/eda/correlation-heatmap.jpg)
+
+</details>
+
+<details>
+<summary>View PCA risk distribution and temporal anomaly analysis</summary>
+
+**PCA risk distribution** — a two-dimensional projection of the historical population, coloured by risk score. The first two principal components account for approximately 97.2% of the variance in this analysis.
+
+![PCA projection of the transaction population coloured by risk score](docs/eda/pca-risk-distribution.jpg)
+
+**Anomalies over time** — monthly flagged-transaction counts over the historical analysis period provide a temporal view of candidate detections.
+
+![Monthly historical counts of detected anomalies](docs/eda/anomalies-over-time.jpg)
+
+</details>
+
+*These are original development-stage analysis captures, not a held-out evaluation of the final production LOF models. The illustrated threshold and historical candidate counts should not be read as final production settings or confirmed errors.*
 
 ## Architecture
 
@@ -141,11 +177,12 @@ The report uses a dedicated DAX measure layer for current- and prior-year compar
 
 ## Project structure
 
-The original implementation consists of five Fabric notebooks, alongside the architectural evidence and reporting captures. The intended portfolio layout is:
+The repository contains five original Fabric notebooks, extracted Python source, architectural evidence, report captures and exploratory analysis:
 
 ```text
 fuel-anomaly-detection/
 ├── README.md
+├── .gitattributes                 # Excludes notebook containers from language statistics
 ├── .gitignore
 ├── notebooks/
 │   ├── A_fuel_risk_training_HEAVY_LOF.ipynb
@@ -153,6 +190,12 @@ fuel-anomaly-detection/
 │   ├── C_fuel_risk_scoring_LOF.ipynb
 │   ├── D_dim_date.ipynb
 │   └── E_tx_reference_table.ipynb
+├── src/
+│   ├── fuel_risk_training_heavy_lof.py
+│   ├── fuel_risk_training_varied_lof.py
+│   ├── fuel_risk_scoring_lof.py
+│   ├── dim_date.py
+│   └── tx_reference_table.py
 └── docs/
     ├── architecture/
     │   ├── training-pipeline.png
@@ -160,21 +203,29 @@ fuel-anomaly-detection/
     │   ├── semantic-model.png
     │   ├── dax-measures.png
     │   └── selection-bookmarks.png
+    ├── eda/
+    │   ├── feature-distributions.jpg
+    │   ├── correlation-heatmap.jpg
+    │   ├── risk-score-distribution.jpg
+    │   ├── anomalies-over-time.jpg
+    │   └── pca-risk-distribution.jpg
     └── screenshots/
         └── report-overview.webp
 ```
 
-Notebook source and report captures may be included where authorised for portfolio publication.
+Notebook source, historical outputs and report captures are provided for portfolio review. The underlying data and internal production environment are not distributed.
+
+The `src/` files are code-cell exports from the notebooks in original cell order. They preserve the Swedish comments and implementation logic but are not standalone runnable scripts; they depend on the original Fabric environment listed in each file header.
 
 ### Implementation notebooks
 
-| Notebook | Responsibility |
-| --- | --- |
-| `A_fuel_risk_training_HEAVY_LOF.ipynb` | Historical features, training and MLflow registration for train/ship transport. |
-| `B_fuel_risk_training_VARIED_LOF.ipynb` | Feature preparation, hyperparameter selection, training and registration for other transport groups. |
-| `C_fuel_risk_scoring_LOF.ipynb` | Daily scoring of both populations, hybrid detection, SHAP explanations, classification reuse and validated Delta export. |
-| `D_dim_date.ipynb` | Reporting calendar dimension. |
-| `E_tx_reference_table.ipynb` | Transaction-volume reference fact for relative Power BI measures. |
+| Notebook | Extracted source | Responsibility |
+| --- | --- | --- |
+| `A_fuel_risk_training_HEAVY_LOF.ipynb` | [`src/fuel_risk_training_heavy_lof.py`](src/fuel_risk_training_heavy_lof.py) | Historical features, training and MLflow registration for train/ship transport. |
+| `B_fuel_risk_training_VARIED_LOF.ipynb` | [`src/fuel_risk_training_varied_lof.py`](src/fuel_risk_training_varied_lof.py) | Feature preparation, hyperparameter selection, training and registration for other transport groups. |
+| `C_fuel_risk_scoring_LOF.ipynb` | [`src/fuel_risk_scoring_lof.py`](src/fuel_risk_scoring_lof.py) | Daily scoring of both populations, hybrid detection, SHAP explanations, classification reuse and validated Delta export. |
+| `D_dim_date.ipynb` | [`src/dim_date.py`](src/dim_date.py) | Reporting calendar dimension. |
+| `E_tx_reference_table.ipynb` | [`src/tx_reference_table.py`](src/tx_reference_table.py) | Transaction-volume reference fact for relative Power BI measures. |
 
 The notebooks were developed for Microsoft Fabric and depend on the original Lakehouse, production model registry and business configuration. They are not a standalone runnable reproduction.
 
@@ -228,9 +279,15 @@ Jag utvecklade och levererade en produktionslösning som ersätter delar av den 
 
 Se [arkitektur och Fabric-pipelines](#architecture), [Power BI:s semantiska modell](#power-bi-semantic-model), [DAX-mått och rapportnavigering](#power-bi-report-implementation) och [skärmbilder](#power-bi-report-screenshots).
 
+### Explorativ dataanalys och modelldiagnostik
+
+Under utvecklingen analyserade jag transaktionsvariablernas fördelningar, samband mellan modellvariabler, riskpoängens fördelning, avvikelser över tid och riskpoäng i en PCA-projektion. Se [analysdiagrammen](#exploratory-data-analysis-and-model-diagnostics). Diagrammen visar historiska utvecklingsanalyser och ska inte tolkas som en validering av de slutliga produktionsmodellernas träffsäkerhet.
+
 ### Implementation och avgränsningar
 
 [Notebook-översikten](#implementation-notebooks) beskriver de fem ursprungliga notebookarnas ansvar. Jag utvecklade analys, modellering, feature engineering, scoring, rapporteringsunderlag, pipelines, Power BI-lösning och systemdokumentation. Den befintliga källdataöverföringen till Silver låg utanför projektets omfattning.
+
+Källkoden från notebookarnas kodceller finns även exporterad i originalordning under [src/](src/). Filerna är källkodsexporter för granskning och inte fristående körbara program.
 
 Utan dokumenterade granskningsutfall för flaggade och ej flaggade transaktioner kan precision, recall, antal bekräftade fel och tidsbesparing inte fastställas. Rekommenderade nästa steg är systematisk återkoppling från verksamheten, tidsbaserad modellutvärdering och uppföljning av modell- och datadrift.
 
