@@ -2,15 +2,15 @@
 
 **End-to-end industrial anomaly detection with Microsoft Fabric, PySpark, unsupervised machine learning, SHAP and Power BI.**
 
-![Python](docs/badges/python.svg)
-![Microsoft Fabric](docs/badges/fabric.svg)
-![PySpark](docs/badges/pyspark.svg)
-![Delta Lake](docs/badges/delta.svg)
-![scikit-learn](docs/badges/sklearn.svg)
-![MLflow](docs/badges/mlflow.svg)
-![SHAP](docs/badges/shap.svg)
-![Power BI](docs/badges/powerbi.svg)
-![Deployment](docs/badges/production.svg)
+[![Python](https://img.shields.io/badge/Python-Data%20%26%20AI-3776AB)](https://www.python.org/)
+[![Microsoft Fabric](https://img.shields.io/badge/Microsoft%20Fabric-Data%20Engineering-117865)](https://learn.microsoft.com/fabric/)
+[![PySpark](https://img.shields.io/badge/PySpark-Distributed%20Processing-E25A1C)](https://spark.apache.org/docs/latest/api/python/)
+[![Delta Lake](https://img.shields.io/badge/Delta%20Lake-Lakehouse-00ADD8)](https://delta.io/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-Machine%20Learning-F7931E)](https://scikit-learn.org/)
+[![MLflow](https://img.shields.io/badge/MLflow-MLOps-0194E2)](https://mlflow.org/)
+[![SHAP](https://img.shields.io/badge/SHAP-Explainable%20AI-8B5CF6)](https://shap.readthedocs.io/)
+[![Power BI](https://img.shields.io/badge/Power%20BI-Business%20Intelligence-F2C811)](https://www.microsoft.com/power-platform/products/power-bi)
+[![Deployment](https://img.shields.io/badge/Deployment-Production-2E8B57)](#business-impact)
 
 > [!IMPORTANT]
 > **Deployment status — delivered to production.** This solution was developed during my industry placement (LIA) and degree project at Söderenergi AB and is used by the fuel department. The production environment is internal and is not publicly accessible. This repository presents the architecture, implementation approach and historical evidence, rather than a live demo.
